@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Model</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+</head>
+<body>
+<header><a href="./">&larr; all models</a><h1 id="title">Loading…</h1></header>
+<main>
+  <!-- No `ar` attribute: this page is a viewer only. auto-rotate is on until a clip plays. -->
+  <model-viewer id="mv" camera-controls auto-rotate touch-action="pan-y" shadow-intensity="1" exposure="1.1"
+    interaction-prompt="none" alt="3D model"></model-viewer>
+  <div class="stats">
+    <span>Triangles: <b id="tris">-</b></span>
+    <span>File size: <b id="size">-</b></span>
+    <span>Clip length: <b id="dur">-</b></span>
+  </div>
+  <div class="clips" id="clips" aria-label="Animation clips"></div>
+  <button id="playpause" disabled>Play</button>
+  <div class="credit" id="credit"></div>
+  <p class="note">Fan-made derivative model, not affiliated with the game's publisher.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const mv = $('mv');
+let current = null; // selected clip name
+
+function setPlaying(on) {
+  mv.autoRotate = !on;                      // auto-rotate stops while a clip plays
+  $('playpause').textContent = on ? 'Pause' : 'Play';
+}
+function showDuration() { $('dur').textContent = current && mv.duration ? mv.duration.toFixed(2) + ' s' : '-'; }
+
+function select(name) {
+  current = name;
+  mv.animationName = name;
+  for (const b of $('clips').children) b.setAttribute('aria-pressed', String(b.dataset.clip === name));
+  mv.play({ repetitions: Infinity });
+  setPlaying(true);
+  showDuration();
+}
+
+function addLine(parent, label, node) {
+  const d = document.createElement('div'); d.append(label, node); parent.append(d);
+}
+function link(text, url) { const a = document.createElement('a'); a.textContent = text; a.href = url; a.rel = 'noopener'; return a; }
+
+async function init() {
+  const id = new URLSearchParams(location.search).get('m');
+  const { models } = await (await fetch('models.json', { cache: 'no-cache' })).json();
+  const m = models.find(x => x.id === id);
+  if (!m) { $('title').textContent = 'Model not found'; return; }
+  document.title = m.title;
+  $('title').textContent = m.title;
+  $('tris').textContent = m.tris.toLocaleString('en');
+  $('size').textContent = (m.sizeBytes / 1048576).toFixed(2) + ' MB';
+  mv.alt = m.title;
+  mv.src = new URL(m.glb, location.href).href + '?v=' + (m.sourceCommit || (m.source && m.source.commit) || m.sizeBytes);
+
+  const c = $('credit');
+  addLine(c, 'Source model: ', m.source.url ? link(m.source.name, m.source.url) : document.createTextNode(m.source.name));
+  addLine(c, 'Author: ', document.createTextNode(m.source.author));
+  addLine(c, 'Licence: ', m.licence.url ? link(m.licence.name, m.licence.url) : document.createTextNode(m.licence.name));
+  addLine(c, '', document.createTextNode('This is a fan-made derivative model, not affiliated with the game\u2019s publisher.'));
+  if (m.notes) addLine(c, 'Notes: ', document.createTextNode(m.notes));
+
+  mv.addEventListener('load', () => {
+    const clips = mv.availableAnimations;     // the only source of clip names
+    $('clips').textContent = '';
+    for (const name of clips) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = name; b.dataset.clip = name; b.setAttribute('aria-pressed', 'false');
+      b.addEventListener('click', () => select(name));
+      $('clips').append(b);
+    }
+    $('playpause').disabled = !clips.length;
+    if (!clips.length) { const p = document.createElement('span'); p.className = 'note'; p.textContent = 'This model has no animation clips.'; $('clips').append(p); }
+    document.body.dataset.ready = '1';
+  });
+  $('playpause').addEventListener('click', () => {
+    if (!mv.availableAnimations.length) return;
+    if (mv.paused) { if (!current) return select(mv.availableAnimations[0]); mv.play({ repetitions: Infinity }); setPlaying(true); }
+    else { mv.pause(); setPlaying(false); }
+  });
+  mv.addEventListener('finished', () => setPlaying(false));
+}
+init().catch(e => { $('title').textContent = 'Error: ' + e.message; });
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "models": [
+    {
+      "id": "test-a",
+      "title": "Test cube A",
+      "glb": "models/test-a/model.glb",
+      "tris": 12,
+      "sizeBytes": 2396,
+      "hidden": true,
+      "source": {
+        "name": "Generated test cube",
+        "author": "kuna-models tools/make-test-glbs.mjs",
+        "url": "https://github.com/starljos/kuna-models"
+      },
+      "licence": {
+        "name": "CC0 (test file, not a real model)"
+      },
+      "notes": "Throwaway test model."
+    },
+    {
+      "id": "test-b",
+      "title": "Test cube B",
+      "glb": "models/test-b/model.glb",
+      "tris": 12,
+      "sizeBytes": 2796,
+      "hidden": true,
+      "source": {
+        "name": "Generated test cube",
+        "author": "kuna-models tools/make-test-glbs.mjs",
+        "url": "https://github.com/starljos/kuna-models"
+      },
+      "licence": {
+        "name": "CC0 (test file, not a real model)"
+      },
+      "notes": "Throwaway test model."
+    }
+  ]
+}

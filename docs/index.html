@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Models</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Models</h1></header>
+<main>
+  <ul class="list" id="list"><li class="note">Loading…</li></ul>
+  <p class="note">Fan-made 3D models, not affiliated with the game's publisher. Each model is offered under the licence of its source, shown on its page.</p>
+</main>
+<script>
+fetch('models.json', { cache: 'no-cache' }).then(r => r.json()).then(({ models }) => {
+  const ul = document.getElementById('list');
+  ul.textContent = '';
+  for (const m of models.filter(m => !m.hidden)) {
+    const li = document.createElement('li'), a = document.createElement('a'), s = document.createElement('small');
+    a.href = 'model.html?m=' + encodeURIComponent(m.id);
+    a.textContent = m.title;
+    s.textContent = `${m.tris.toLocaleString('en')} triangles · ${(m.sizeBytes / 1048576).toFixed(2)} MB · ${m.licence.name}`;
+    a.append(s); li.append(a); ul.append(li);
+  }
+  if (!ul.children.length) ul.innerHTML = '<li class="note">No models yet.</li>';
+}).catch(e => { document.getElementById('list').textContent = 'Could not load the model list: ' + e.message; });
+</script>
+</body>
+</html>
