@@ -5,11 +5,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const docs = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../docs');
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.glb': 'model/gltf-binary' };
-export function start(port = 0) {
+// `roots` are searched in order; the page check puts test/fixtures in front of docs/.
+export function start(port = 0, roots = [docs]) {
   const srv = http.createServer((req, res) => {
-    const p = path.normalize(path.join(docs, decodeURIComponent(new URL(req.url, 'http://x').pathname)));
-    const f = p.endsWith(path.sep) ? p + 'index.html' : p;
-    if (!f.startsWith(docs) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end('not found'); }
+    const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    const f = roots.map(root => {
+      const p = path.normalize(path.join(root, url));
+      const file = p.endsWith(path.sep) ? p + 'index.html' : p;
+      return file.startsWith(root + path.sep) && fs.existsSync(file) && !fs.statSync(file).isDirectory() ? file : null;
+    }).find(Boolean);
+    if (!f) { res.writeHead(404); return res.end('not found'); }
     res.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' });
     fs.createReadStream(f).pipe(res);
   });

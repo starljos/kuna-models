@@ -1,4 +1,4 @@
-// Khronos glTF validator on every GLB under docs/ (models and tests). Exit 1 on any error.
+// Khronos glTF validator on every GLB under docs/ (the published models). Exit 1 on any error.
 import validator from 'gltf-validator';
 import fs from 'node:fs';
 import path from 'node:path';

@@ -1,11 +1,14 @@
 // Throwaway animated test GLBs (cubes) with different clip names, to prove the page reads clips from the file.
-// Output: docs/models/test-a/model.glb (clips spin, bob) and docs/models/test-b/model.glb (wave, jump, idle).
+// Output (gitignored, never served by the site): test/fixtures/models/test-a/model.glb (clips spin, bob),
+// test-b/model.glb (wave, jump, idle) and test/fixtures/models.json. tools/check-pages.mjs runs this itself.
 import { Document, NodeIO } from '@gltf-transform/core';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+import { glbJson, countTriangles } from './glb.mjs';
+
+export const fixtures = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../test/fixtures');
 
 function cube(doc, buffer, size, rgb) {
   const h = size / 2;
@@ -61,22 +64,18 @@ function build(id, color, clips) {
 }
 
 const io = new NodeIO();
-for (const [id, color, clips] of [
-  ['test-a', [0.9, 0.3, 0.2], ['spin', 'bob']],
-  ['test-b', [0.2, 0.5, 0.9], ['wave', 'jump', 'idle']],
+const models = [];
+for (const [id, title, color, clips] of [
+  ['test-a', 'Test cube A', [0.9, 0.3, 0.2], ['spin', 'bob']],
+  ['test-b', 'Test cube B', [0.2, 0.5, 0.9], ['wave', 'jump', 'idle']],
 ]) {
-  const dir = path.join(root, 'docs', 'models', id);
-  fs.mkdirSync(dir, { recursive: true });
-  await io.write(path.join(dir, 'model.glb'), build(id, color, clips));
-  console.log('wrote', path.join(dir, 'model.glb'), clips.join(','));
-}
-
-// Register the test models in docs/models.json, hidden from the index (model.html?m=test-a still works).
-import { glbJson, countTriangles } from './glb.mjs';
-import { upsert } from './models.mjs';
-for (const [id, title] of [['test-a', 'Test cube A'], ['test-b', 'Test cube B']]) {
-  const bytes = fs.readFileSync(path.join(root, 'docs', 'models', id, 'model.glb'));
-  upsert(id, { title, glb: `models/${id}/model.glb`, tris: countTriangles(glbJson(bytes)), sizeBytes: bytes.length, hidden: true,
+  const glb = `models/${id}/model.glb`, file = path.join(fixtures, glb);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  await io.write(file, build(id, color, clips));
+  const bytes = fs.readFileSync(file);
+  models.push({ id, title, glb, tris: countTriangles(glbJson(bytes)), sizeBytes: bytes.length,
     source: { name: 'Generated test cube', author: 'kuna-models tools/make-test-glbs.mjs', url: 'https://github.com/starljos/kuna-models' },
     licence: { name: 'CC0 (test file, not a real model)' }, notes: 'Throwaway test model.' });
+  console.log('wrote', file, clips.join(','));
 }
+fs.writeFileSync(path.join(fixtures, 'models.json'), JSON.stringify({ models }, null, 2) + '\n');

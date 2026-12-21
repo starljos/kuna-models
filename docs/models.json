@@ -1,38 +1,24 @@
 {
   "models": [
     {
-      "id": "test-a",
-      "title": "Test cube A",
-      "glb": "models/test-a/model.glb",
-      "tris": 12,
-      "sizeBytes": 2396,
-      "hidden": true,
+      "id": "bladespinner",
+      "title": "Wirujące ostrze",
+      "glb": "models/bladespinner/model.glb",
+      "tris": 19600,
+      "sizeBytes": 2829276,
       "source": {
-        "name": "Generated test cube",
-        "author": "kuna-models tools/make-test-glbs.mjs",
-        "url": "https://github.com/starljos/kuna-models"
+        "name": "Frosthaven Flaming Bladespinner",
+        "author": "VirtuallyJason",
+        "url": "https://www.printables.com/model/165100",
+        "repo": "starljos/kuna-3d",
+        "path": "assets/bladespinner/bladespinner_web.glb",
+        "commit": "4c39acc1eb1c91a336016770fb6ea91a5c40d7e1"
       },
       "licence": {
-        "name": "CC0 (test file, not a real model)"
+        "name": "CC BY-NC-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
       },
-      "notes": "Throwaway test model."
-    },
-    {
-      "id": "test-b",
-      "title": "Test cube B",
-      "glb": "models/test-b/model.glb",
-      "tris": 12,
-      "sizeBytes": 2796,
-      "hidden": true,
-      "source": {
-        "name": "Generated test cube",
-        "author": "kuna-models tools/make-test-glbs.mjs",
-        "url": "https://github.com/starljos/kuna-models"
-      },
-      "licence": {
-        "name": "CC0 (test file, not a real model)"
-      },
-      "notes": "Throwaway test model."
+      "notes": "Changes from the source: low-poly mesh, new textures, a rig and animation clips."
     }
   ]
 }

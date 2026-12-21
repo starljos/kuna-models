@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
 <title>Model</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
@@ -66,6 +67,8 @@ async function init() {
   addLine(c, 'Author: ', document.createTextNode(m.source.author));
   addLine(c, 'Licence: ', m.licence.url ? link(m.licence.name, m.licence.url) : document.createTextNode(m.licence.name));
   addLine(c, '', document.createTextNode('This is a fan-made derivative model, not affiliated with the game\u2019s publisher.'));
+  const nc = /\bNC\b/.test(m.licence.name) ? ', for non-commercial use only' : '';
+  addLine(c, '', document.createTextNode(`This adapted model is offered under the same licence, ${m.licence.name}${nc}.`));
   if (m.notes) addLine(c, 'Notes: ', document.createTextNode(m.notes));
 
   mv.addEventListener('load', () => {
