@@ -66,6 +66,65 @@ for (const [n, { dir, models }] of sites.entries()) for (const m of models) {
     await page.close();
   }
 }
+// Models with `camera` limits: a visitor zooming out must get the whole scattered figure into the canvas.
+// Both checks look at what a visitor gets: the default camera, then real wheel events and the rendered pixels.
+const READY = 'body[data-ready="1"]';
+const camera = page => page.evaluate(() => { const o = mv.getCameraOrbit(), t = mv.getCameraTarget();
+  return [o.theta, o.phi, o.radius, mv.getFieldOfView(), t.x, t.y, t.z].map(v => v.toFixed(3)).join(' '); });
+// Solid model pixels in the rendered canvas, and how many of them touch its border (the shadow is fainter).
+const pixels = page => page.evaluate(async () => {
+  const img = await createImageBitmap(await mv.toBlob({ idealAspect: false }));
+  const c = new OffscreenCanvas(img.width, img.height).getContext('2d');
+  c.drawImage(img, 0, 0);
+  const { data, width: w, height: h } = c.getImageData(0, 0, img.width, img.height);
+  let solid = 0, edge = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (data[(y * w + x) * 4 + 3] > 200) {
+    solid++; if (x < 2 || y < 2 || x >= w - 2 || y >= h - 2) edge++;
+  }
+  return { solid, edge };
+});
+ok(sites[0].models.some(m => m.camera), 'at least one published model has camera limits to check');
+for (const m of sites[0].models) for (const [label, viewport] of [['desktop', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844 }]]) {
+  const who = `${m.id} ${label}`;
+  // the same page with every `camera` removed from models.json is the reference for the initial view
+  const views = [];
+  for (const strip of [false, true]) {
+    const page = await newPage(viewport);
+    if (strip) await page.route('**/models.json', route => route.fulfill({ json: { models: sites[0].models.map(({ camera, ...rest }) => rest) } }));
+    await page.goto(`${bases[0]}model.html?m=${m.id}`);
+    await page.waitForSelector(READY, { timeout: 60000 });
+    await page.evaluate(() => { mv.autoRotate = false; mv.resetTurntableRotation(0); });
+    await page.waitForTimeout(800);
+    views.push(await camera(page));
+    await page.close();
+  }
+  ok(views[0] === views[1], `${who}: initial camera same as without limits (${views[0]})`);
+  if (!m.camera) continue;
+  const page = await newPage(viewport);
+  await page.goto(`${bases[0]}model.html?m=${m.id}`);
+  await page.waitForSelector(READY, { timeout: 60000 });
+  const clips = await page.evaluate(() => mv.availableAnimations.filter(n => n === 'explode' || n === 'death'));
+  ok(clips.length > 0, `${who}: has a scattering clip [${clips}]`);
+  for (const clip of clips) {
+    await page.click(`#clips button[data-clip="${clip}"]`);
+    await page.waitForTimeout(500);
+    // hold the last frame, where the pieces lie still
+    await page.evaluate(() => { mv.pause(); mv.currentTime = mv.duration - 0.02; mv.resetTurntableRotation(0); });
+    await page.hover('#mv');
+    for (let i = 0; i < 30; i++) { await page.mouse.wheel(0, 100); await page.waitForTimeout(30); }
+    const results = [];
+    for (const phi of [45, 75]) for (const theta of [0, 60, 120, 180, 240, 300]) {
+      await page.evaluate(o => { mv.cameraOrbit = o; mv.jumpCameraToGoal(); }, `${theta}deg ${phi}deg 100m`); // clamped to the limit
+      await page.waitForTimeout(250);
+      results.push({ theta, phi, ...await pixels(page) });
+    }
+    const cut = results.filter(r => r.edge || r.solid < 200);
+    ok(!cut.length, `${who}: "${clip}" end pose fits the canvas zoomed out, ${results.length} angles (${await camera(page)})${cut.length ? ' cut: ' + JSON.stringify(cut) : ''}`);
+    await page.screenshot({ path: path.join(root, '.tmp', `${m.id}-${label}-${clip}-zoomed-out.png`) });
+  }
+  await page.close();
+}
+
 ok(sets.size >= 3 && new Set(sets.values()).size === sets.size, `every model has its own set of buttons: ${[...sets].map(([id, v]) => `${id}=[${v}]`).join(' ')}`);
 
 const page = await newPage({ width: 390, height: 844 });
