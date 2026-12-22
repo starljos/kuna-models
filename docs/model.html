@@ -60,6 +60,10 @@ async function init() {
   $('tris').textContent = m.tris.toLocaleString('en');
   $('size').textContent = (m.sizeBytes / 1048576).toFixed(2) + ' MB';
   mv.alt = m.title;
+  // Optional per-model camera limits (models.json `camera`), for clips that spread far beyond the rest pose.
+  for (const [key, attr] of [['cameraOrbit', 'camera-orbit'], ['maxCameraOrbit', 'max-camera-orbit'], ['maxFieldOfView', 'max-field-of-view']]) {
+    if (m.camera?.[key]) mv.setAttribute(attr, m.camera[key]);
+  }
   mv.src = new URL(m.glb, location.href).href + '?v=' + (m.sourceCommit || (m.source && m.source.commit) || m.sizeBytes);
 
   const c = $('credit');
