@@ -5,14 +5,14 @@
       "title": "Wirujące ostrze",
       "glb": "models/bladespinner/model.glb",
       "tris": 19204,
-      "sizeBytes": 3951980,
+      "sizeBytes": 3949984,
       "source": {
         "name": "Frosthaven Flaming Bladespinner",
         "author": "VirtuallyJason",
         "url": "https://www.printables.com/model/165100",
         "repo": "starljos/kuna-3d",
         "path": "assets/bladespinner/bladespinner_web.glb",
-        "commit": "7b50fcd4aa115d695114be9fa4c50fc34a24ca3b"
+        "commit": "bf3c43bc732af73742ae4f34a6736de3f18f8a03"
       },
       "licence": {
         "name": "CC BY-NC-SA 4.0",
