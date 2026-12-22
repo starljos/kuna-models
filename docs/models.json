@@ -19,6 +19,25 @@
         "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
       },
       "notes": "Changes from the source: low-poly mesh, new textures, a rig and animation clips."
+    },
+    {
+      "id": "shambling-skeleton",
+      "title": "Szkieletor (Shambling Skeleton)",
+      "glb": "models/shambling-skeleton/model.glb",
+      "tris": 17256,
+      "sizeBytes": 2382384,
+      "source": {
+        "name": "Frosthaven: Shambling Skeleton",
+        "author": "VirtuallyJason",
+        "url": "https://www.printables.com/model/165092-frosthaven-shambling-skeleton",
+        "repo": "starljos/kuna-3d",
+        "path": "assets/shambling-skeleton/shambling-skeleton_web.glb",
+        "commit": "eedd27ea4128296dd641daa13118ca9b0112783e"
+      },
+      "licence": {
+        "name": "CC BY-NC-SA 4.0",
+        "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+      }
     }
   ]
 }
